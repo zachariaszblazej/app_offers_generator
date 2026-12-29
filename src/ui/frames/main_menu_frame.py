@@ -161,19 +161,6 @@ class MainMenuFrame(Frame):
         )
         settings_btn.pack(pady=10)
 
-        # About button
-        about_btn = Button(
-            buttons_frame,
-            text="O programie",
-            font=("Arial", 14),
-            fg='black',
-            padx=20,
-            pady=10,
-            command=self.show_about,
-            cursor='hand2',
-        )
-        about_btn.pack(pady=10)
-
         # Exit button
         exit_btn = Button(
             self,
@@ -187,22 +174,6 @@ class MainMenuFrame(Frame):
         )
         exit_btn.pack(pady=(30, 10))
 
-    def show_about(self):
-        """Show about dialog with version information"""
-        import tkinter.messagebox
-        try:
-            from src.utils.version import get_full_version_info
-            version_info = get_full_version_info()
-            tkinter.messagebox.showinfo(
-                "O programie", 
-                f"Kreator Dokumentów Hantech\n\n{version_info}"
-            )
-        except ImportError:
-            tkinter.messagebox.showinfo(
-                "O programie", 
-                "Kreator Dokumentów Hantech\n\n© 2025 HANTECH Grzegorz Cieśla"
-            )
-    
     def open_new_offer(self):
         """Navigate to offer creation screen"""
         if not require_online(self):
