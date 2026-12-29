@@ -83,14 +83,25 @@ class MonitorStateTest(unittest.TestCase):
 
 class DefaultProbeTest(unittest.TestCase):
     def test_true_if_any_target_reachable(self):
-        results = [OSError(), mock.MagicMock()]
-        with mock.patch.object(connectivity.socket, "create_connection", side_effect=results) as cc:
+        def fake(addr, timeout=None):
+            if addr[0] == connectivity.PROBE_TARGETS[1][0]:
+                return mock.MagicMock()
+            raise OSError()
+        with mock.patch.object(connectivity.socket, "create_connection", side_effect=fake):
             self.assertTrue(connectivity.default_probe())
-            self.assertEqual(cc.call_count, 2)
 
     def test_false_if_all_targets_fail(self):
         with mock.patch.object(connectivity.socket, "create_connection", side_effect=OSError()):
             self.assertFalse(connectivity.default_probe())
+
+    def test_probes_run_in_parallel(self):
+        def slow_fail(addr, timeout=None):
+            time.sleep(0.5)
+            raise OSError()
+        with mock.patch.object(connectivity.socket, "create_connection", side_effect=slow_fail):
+            start = time.time()
+            self.assertFalse(connectivity.default_probe())
+            self.assertLess(time.time() - start, 0.5 * len(connectivity.PROBE_TARGETS) - 0.2)
 
 
 class OfflineGuardTest(unittest.TestCase):

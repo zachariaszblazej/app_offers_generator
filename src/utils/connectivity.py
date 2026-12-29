@@ -16,10 +16,11 @@ _log = logging.getLogger("connectivity")
 
 # Several independent endpoints; offline only when every one of them fails.
 PROBE_TARGETS = (("1.1.1.1", 443), ("8.8.8.8", 443), ("www.microsoft.com", 443))
-PROBE_TIMEOUT = 3.0
-POLL_INTERVAL = 5.0
+PROBE_TIMEOUT = 1.5
+POLL_INTERVAL = 2.0
+RETRY_INTERVAL = 0.3  # re-check quickly after a failed probe to confirm the loss
 FAIL_THRESHOLD = 2  # consecutive failed probes before declaring offline
-UI_POLL_MS = 500
+UI_POLL_MS = 200
 
 OFFLINE_TITLE = "Brak połączenia z internetem"
 OFFLINE_ACTION_MESSAGE = (
@@ -34,21 +35,43 @@ OFFLINE_DB_MESSAGE = "Brak połączenia z internetem - zmiany nie mogą zostać 
 
 
 def default_probe() -> bool:
-    """Return True if at least one probe target accepts a TCP connection."""
-    for host, port in PROBE_TARGETS:
+    """Return True if at least one probe target accepts a TCP connection.
+
+    Targets are probed in parallel, so the total time is bounded by a single
+    timeout and a reachable target returns immediately.
+    """
+    done = threading.Event()
+    pending = [len(PROBE_TARGETS)]
+    success = []
+    lock = threading.Lock()
+
+    def _try(host, port):
+        ok = False
         try:
             with socket.create_connection((host, port), timeout=PROBE_TIMEOUT):
-                return True
+                ok = True
         except OSError:
-            continue
-    return False
+            pass
+        with lock:
+            if ok:
+                success.append(True)
+            pending[0] -= 1
+            if ok or pending[0] == 0:
+                done.set()
+
+    for host, port in PROBE_TARGETS:
+        threading.Thread(target=_try, args=(host, port), daemon=True).start()
+    done.wait(PROBE_TIMEOUT + 1.0)
+    return bool(success)
 
 
 class ConnectivityMonitor:
     """Tracks internet availability; state changes are delivered on the Tk thread."""
 
-    def __init__(self, probe=default_probe, interval=POLL_INTERVAL, fail_threshold=FAIL_THRESHOLD):
+    def __init__(self, probe=default_probe, interval=POLL_INTERVAL, fail_threshold=FAIL_THRESHOLD,
+                 retry_interval=RETRY_INTERVAL):
         self._probe = probe
+        self._retry_interval = retry_interval
         self._interval = interval
         self._fail_threshold = max(1, fail_threshold)
         self._online = True  # optimistic until proven otherwise
@@ -128,7 +151,9 @@ class ConnectivityMonitor:
             except Exception:
                 ok = False
             self.record_probe(ok)
-            self._stop.wait(self._interval)
+            # While confirming a possible loss, re-probe quickly instead of waiting a full interval
+            confirming = not ok and self._online
+            self._stop.wait(self._retry_interval if confirming else self._interval)
 
     def _schedule_drain(self):
         def _tick():
