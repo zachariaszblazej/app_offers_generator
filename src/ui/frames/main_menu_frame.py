@@ -161,19 +161,6 @@ class MainMenuFrame(Frame):
         )
         settings_btn.pack(pady=10)
 
-        # Exit button
-        exit_btn = Button(
-            self,
-            text="Zamknij aplikację",
-            font=("Arial", 12),
-            fg='black',
-            padx=20,
-            pady=8,
-            command=self.exit_application,
-            cursor='hand2',
-        )
-        exit_btn.pack(pady=(30, 10))
-
     def open_new_offer(self):
         """Navigate to offer creation screen"""
         if not require_online(self):
@@ -286,11 +273,6 @@ class MainMenuFrame(Frame):
         except Exception as e:
             tkinter.messagebox.showerror("Błąd", f"Nie udało się zapisać logów:\n{e}")
 
-    def exit_application(self):
-        """Exit the application"""
-        if tkinter.messagebox.askquestion("Potwierdzenie", "Czy na pewno chcesz zamknąć aplikację?") == 'yes':
-            self.nav_manager.root.destroy()
-    
     def hide(self):
         """Hide this frame"""
         self.pack_forget()
