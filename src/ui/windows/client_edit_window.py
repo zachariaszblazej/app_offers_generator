@@ -4,6 +4,7 @@ Client add/edit window in a separate modal dialog
 from tkinter import *
 import tkinter.messagebox
 from src.utils.settings import settings_manager
+from src.utils.connectivity import require_online
 
 
 class ClientEditWindow:
@@ -220,6 +221,8 @@ class ClientEditWindow:
 
     def _save(self):
         """Collect form data and call the provided save callback"""
+        if not require_online(self.window):
+            return
         # Read fields
         keys = ['nip', 'company_name', 'address_p1', 'address_p2', 'alias',
                 'termin_realizacji', 'termin_platnosci', 'warunki_dostawy', 'waznosc_oferty', 'gwarancja', 'cena']

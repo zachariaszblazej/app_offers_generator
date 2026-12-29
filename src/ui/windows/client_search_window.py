@@ -18,6 +18,7 @@ from src.data.database_service import (
     validate_alias,
 )
 from src.ui.windows.client_edit_window import ClientEditWindow
+from src.utils.connectivity import require_online
 
 
 class ClientSearchWindow:
@@ -154,6 +155,8 @@ class ClientSearchWindow:
 
     def _open_add_client(self, parent_window):
         """Open the add-client modal from within the search dialog"""
+        if not require_online(parent_window):
+            return
         if self.client_window is None:
             self.client_window = ClientEditWindow(parent_window, self._handle_client_save, validate_alias)
         self.client_window.open(mode='add')

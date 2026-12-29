@@ -12,6 +12,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirna
 
 from src.data.database_service import get_suppliers_from_db
 from src.ui.windows.supplier_edit_window import SupplierEditWindow
+from src.utils.connectivity import require_online
 
 
 class SupplierSearchWindow:
@@ -130,7 +131,7 @@ class SupplierSearchWindow:
         add_button = Button(
             button_frame,
             text="Dodaj nowego dostawcę",
-            command=lambda: SupplierEditWindow(search_window, _on_added).open('add')
+            command=lambda: require_online(search_window) and SupplierEditWindow(search_window, _on_added).open('add')
         )
         add_button.pack(side=LEFT, padx=5)
 

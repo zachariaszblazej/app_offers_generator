@@ -15,6 +15,7 @@ from src.data.database_service import (
     update_supplier_in_db, delete_supplier_from_db, set_default_supplier
 )
 from src.ui.windows.supplier_edit_window import SupplierEditWindow
+from src.utils.connectivity import require_online
 
 
 class BrowseSuppliersFrame(Frame):
@@ -61,7 +62,7 @@ class BrowseSuppliersFrame(Frame):
                              font=("Arial", 12),
                              fg='black',
                              padx=15, pady=8,
-                             command=self.refresh_suppliers_list,
+                             command=self.on_refresh_click,
                              cursor='hand2')
         refresh_btn.pack(side=LEFT, padx=5)
 
@@ -137,6 +138,8 @@ class BrowseSuppliersFrame(Frame):
     
     def show_add_supplier_form(self):
         """Open modal for adding a new supplier"""
+        if not require_online(self):
+            return
         self.form_mode = 'add'
         self.current_editing_nip = None
         def _on_save(mode, data):
@@ -160,6 +163,12 @@ class BrowseSuppliersFrame(Frame):
         """Return to main menu"""
         self.nav_manager.show_frame('main_menu')
     
+    def on_refresh_click(self):
+        """Handle the 'Odśwież' button (blocked without internet)"""
+        if not require_online(self):
+            return
+        self.refresh_suppliers_list()
+
     def refresh_suppliers_list(self):
         """Refresh the suppliers list"""
         # Load suppliers from database
@@ -253,6 +262,8 @@ class BrowseSuppliersFrame(Frame):
     
     def edit_selected_supplier(self):
         """Edit the selected supplier in a modal dialog"""
+        if not require_online(self):
+            return
         selection = self.suppliers_tree.selection()
         if not selection:
             tkinter.messagebox.showwarning("Brak wyboru", "Proszę wybrać dostawcę do edycji.")
@@ -283,6 +294,8 @@ class BrowseSuppliersFrame(Frame):
     
     def delete_selected_supplier(self):
         """Delete the selected supplier"""
+        if not require_online(self):
+            return
         selection = self.suppliers_tree.selection()
         if not selection:
             tkinter.messagebox.showwarning("Brak wyboru", "Proszę wybrać dostawcę do usunięcia.")
@@ -358,6 +371,9 @@ class BrowseSuppliersFrame(Frame):
                 supplier_nip = values[0]   # NIP
                 
                 # EDIT column is the 6th column (index #6)
+                if column in ("#6", "#7", "#8") and not require_online(self):
+                    return
+
                 if column == "#6":  
                     # Open modal edit for this supplier
                     self.open_edit_supplier_form(supplier_nip, values)
@@ -393,6 +409,8 @@ class BrowseSuppliersFrame(Frame):
 
     def open_edit_supplier_form(self, supplier_nip, supplier_values):
         """Open modal edit window for a specific supplier"""
+        if not require_online(self):
+            return
         supplier = get_supplier_by_nip(supplier_nip)
         if not supplier:
             tkinter.messagebox.showerror("Błąd", "Nie znaleziono dostawcy w bazie.")

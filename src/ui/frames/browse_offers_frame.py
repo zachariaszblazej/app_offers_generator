@@ -16,6 +16,7 @@ from src.data.database_service import (
     get_all_offer_file_paths,
 )
 from src.utils.config import get_offers_folder
+from src.utils.connectivity import require_online
 
 
 class BrowseOffersFrame(Frame):
@@ -186,6 +187,8 @@ class BrowseOffersFrame(Frame):
             tkinter.messagebox.showerror('Błąd', f'Nie udało się otworzyć pliku: {e}')
 
     def edit_selected_offer(self):
+        if not require_online(self):
+            return
         path = self.get_selected_offer_path()
         if not path:
             tkinter.messagebox.showwarning('Uwaga', 'Najpierw zaznacz ofertę do edycji!')
@@ -193,6 +196,8 @@ class BrowseOffersFrame(Frame):
         self.nav_manager.show_frame('offer_editor', offer_path=path)
 
     def delete_selected_offer(self):
+        if not require_online(self):
+            return
         path = self.get_selected_offer_path()
         if not path:
             tkinter.messagebox.showwarning('Uwaga', 'Najpierw zaznacz ofertę do usunięcia!')
@@ -226,6 +231,8 @@ class BrowseOffersFrame(Frame):
             tkinter.messagebox.showerror('Błąd', f'Nie udało się otworzyć folderu: {e}')
 
     def create_similar_offer(self):
+        if not require_online(self):
+            return
         sel = self.tree.selection()
         if not sel:
             tkinter.messagebox.showwarning('Uwaga', 'Najpierw wybierz ofertę z listy!')

@@ -16,6 +16,7 @@ from src.data.database_service import (
     set_client_extended_fields
 )
 from src.ui.windows.client_edit_window import ClientEditWindow
+from src.utils.connectivity import require_online
 
 
 class BrowseClientsFrame(Frame):
@@ -63,7 +64,7 @@ class BrowseClientsFrame(Frame):
                             font=("Arial", 12),
                             fg='black',
                             padx=15, pady=8,
-                            command=self.refresh_clients_list,
+                            command=self.on_refresh_click,
                             cursor='hand2')
         refresh_btn.pack(side=LEFT, padx=5)
         
@@ -149,6 +150,8 @@ class BrowseClientsFrame(Frame):
     
     def show_add_client_form(self):
         """Open modal window for adding a new client"""
+        if not require_online(self):
+            return
         if self.client_window is None:
             self.client_window = ClientEditWindow(self.winfo_toplevel(), self._handle_client_save, validate_alias)
         self.client_window.open(mode='add')
@@ -159,6 +162,12 @@ class BrowseClientsFrame(Frame):
         """Return to main menu"""
         self.nav_manager.show_frame('main_menu')
     
+    def on_refresh_click(self):
+        """Handle the 'Odśwież' button (blocked without internet)"""
+        if not require_online(self):
+            return
+        self.refresh_clients_list()
+
     def refresh_clients_list(self):
         """Refresh the clients list"""
         # Load clients from database
@@ -267,6 +276,8 @@ class BrowseClientsFrame(Frame):
     
     def edit_selected_client(self):
         """Open modal window to edit the selected client"""
+        if not require_online(self):
+            return
         selection = self.clients_tree.selection()
         if not selection:
             tkinter.messagebox.showwarning("Brak wyboru", "Proszę wybrać klienta do edycji.")
@@ -299,6 +310,8 @@ class BrowseClientsFrame(Frame):
     
     def delete_selected_client(self):
         """Delete the selected client"""
+        if not require_online(self):
+            return
         selection = self.clients_tree.selection()
         if not selection:
             tkinter.messagebox.showwarning("Brak wyboru", "Proszę wybrać klienta do usunięcia.")
@@ -410,6 +423,9 @@ class BrowseClientsFrame(Frame):
                 client_nip = values[0]   # NIP
                 
                 # EDIT column is the 12th column (index #12)
+                if column in ("#12", "#13") and not require_online(self):
+                    return
+
                 if column == "#12":  
                     # Open edit modal for this client
                     nip = values[0]

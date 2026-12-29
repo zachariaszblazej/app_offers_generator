@@ -13,6 +13,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirna
 
 from src.data.database_service import DatabaseService
 from src.utils.config import get_wz_folder
+from src.utils.connectivity import require_online
 
 
 class BrowseWzFrame(Frame):
@@ -202,6 +203,9 @@ class BrowseWzFrame(Frame):
                 if not path:
                     return
 
+                if column in (edit_column_index, load_column_index, delete_column_index) and not require_online(self):
+                    return
+
                 if column == edit_column_index:
                     self.wz_tree.selection_set(item)
                     self.nav_manager.show_frame('wz_editor', wz_path=path)
@@ -249,6 +253,8 @@ class BrowseWzFrame(Frame):
                     self.open_selected_wz()
     
     def delete_wz_by_path(self, wz_path: str):
+        if not require_online(self):
+            return
         try:
             # Delete using unique file path to avoid removing same order numbers in other years
             self.db.delete_wz_by_file_path(wz_path)

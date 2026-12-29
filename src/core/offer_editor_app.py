@@ -22,6 +22,7 @@ from src.services.offer_editor_service import update_offer_document
 from src.data.database_service import get_offer_context_from_db
 from src.utils.config import BACKGROUND_IMAGE
 from src.utils.os_utils import open_document
+from src.utils.connectivity import require_online
 
 
 class OfferEditorApp:
@@ -393,6 +394,8 @@ class OfferEditorApp:
     
     def update_offer(self):
         """Update the existing offer document"""
+        if not require_online():
+            return
         try:
             # Get form data
             context_data = self.ui.get_context_data()

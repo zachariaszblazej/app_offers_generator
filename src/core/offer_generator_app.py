@@ -18,6 +18,7 @@ from src.ui.components.product_table import ProductTable
 from src.services.offer_generator_service import generate_offer_document
 from src.utils.config import BACKGROUND_IMAGE
 from src.utils.os_utils import open_document
+from src.utils.connectivity import require_online
 
 
 class OfferGeneratorApp:
@@ -420,6 +421,8 @@ class OfferGeneratorApp:
     
     def generate_offer(self):
         """Generate the offer document"""
+        if not require_online():
+            return
         # Get form data
         context_data = self.ui.get_context_data()
         

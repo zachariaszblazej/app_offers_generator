@@ -19,6 +19,7 @@ from src.services.wz_generator_service import generate_wz_document
 from src.data.database_service import get_next_wz_number, save_wz_to_db, normalize_wz_db_path
 from src.utils.config import WZ_BACKGROUND_IMAGE
 from src.utils.os_utils import open_document
+from src.utils.connectivity import require_online
 
 
 class WzGeneratorApp:
@@ -248,6 +249,8 @@ class WzGeneratorApp:
     
     def generate_wz(self):
         """Generate WZ document"""
+        if not require_online():
+            return
         try:
             # Validate required fields
             if not self.validate_form():

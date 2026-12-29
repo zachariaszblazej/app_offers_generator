@@ -24,6 +24,7 @@ from src.services.wz_editor_service import update_wz_document
 from src.data.database_service import get_wz_context_from_db
 from src.utils.config import WZ_BACKGROUND_IMAGE
 from src.utils.os_utils import open_document
+from src.utils.connectivity import require_online
 
 
 class WzEditorApp:
@@ -370,6 +371,8 @@ class WzEditorApp:
     
     def update_wz(self):
         """Update the existing WZ document"""
+        if not require_online():
+            return
         try:
             # Get form data
             context_data = self.ui.get_context_data()

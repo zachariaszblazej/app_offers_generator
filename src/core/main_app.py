@@ -31,6 +31,8 @@ from src.utils.config import get_offers_folder, get_wz_folder
 from src.data.database_service import get_database_path, is_database_available
 import src.data.database_service as _dbs
 from src.utils.settings import settings_manager
+from src.utils.connectivity import monitor as connectivity_monitor
+from src.ui.components.offline_notifier import OfflineNotifier
 import shutil
 from datetime import datetime
 
@@ -111,6 +113,10 @@ class OfferGeneratorMainApp:
         t = time.perf_counter()
         self.setup_frames()
         self._log.info("  Frames setup completed in %.3f s", time.perf_counter() - t)
+
+        # Internet connectivity monitoring (writes require internet access)
+        self.offline_notifier = OfflineNotifier(self.window, connectivity_monitor)
+        connectivity_monitor.start(self.window)
 
         # Verify required folders & show main menu
         t = time.perf_counter()

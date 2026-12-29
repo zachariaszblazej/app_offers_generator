@@ -3,6 +3,7 @@ Supplier add/edit window in a separate modal dialog
 """
 from tkinter import *
 import tkinter.messagebox
+from src.utils.connectivity import require_online
 
 
 class SupplierEditWindow:
@@ -123,6 +124,8 @@ class SupplierEditWindow:
 
     def _save(self):
         """Collect form data and call the provided save callback"""
+        if not require_online(self.window):
+            return
         # Read
         data = {}
         try:

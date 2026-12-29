@@ -13,6 +13,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
 
 from src.utils.config import DEFAULT_APP_SETTINGS, get_offers_folder, get_wz_folder
 from src.utils.settings import SettingsManager
+from src.utils.connectivity import online_write
 import re
 
 def _should_show_db_error_popup() -> bool:
@@ -257,6 +258,7 @@ def get_next_offer_number_for_year(year: int):
         return 1
 
 
+@online_write(False)
 def save_offer_to_db(offer_order_number, offer_file_path, offer_context=None):
     """Save offer (assumes OfferYearNumber column already exists and composite UNIQUE set)."""
     try:
@@ -344,6 +346,7 @@ def get_offer_context_from_db(offer_file_path):
         return None
 
 
+@online_write(False)
 def update_offer_context_in_db(offer_file_path, offer_context):
     """Update offer context in database (accepts full or relative path)."""
     try:
@@ -393,6 +396,7 @@ def get_wz_context_from_db(wz_file_path):
         return None
 
 
+@online_write(False)
 def update_wz_context_in_db(wz_file_path, wz_context):
     """Update WZ context in database (accepts full or relative path)."""
     try:
@@ -446,6 +450,7 @@ def validate_alias(alias):
     return True, "Alias jest prawidłowy"
 
 
+@online_write("tuple")
 def add_client_to_db(nip, company_name, address_p1, address_p2, alias):
     """Add a new client to the database"""
     try:
@@ -501,6 +506,7 @@ def validate_supplier_nip(nip):
         return False, f"Błąd sprawdzania NIP: {e}"
 
 
+@online_write("tuple")
 def add_supplier_to_db(nip, company_name, address_p1, address_p2):
     """Add a new supplier to the database"""
     try:
@@ -543,6 +549,7 @@ def get_client_by_nip(nip):
         return None
 
 
+@online_write("tuple")
 def update_client_in_db(nip, company_name, address_p1, address_p2, alias):
     """Update client data (NIP cannot be changed)"""
     try:
@@ -581,6 +588,7 @@ def update_client_in_db(nip, company_name, address_p1, address_p2, alias):
         return False, f"Błąd podczas aktualizacji klienta: {e}"
 
 
+@online_write("tuple")
 def delete_client_from_db(nip):
     """Delete client from database"""
     try:
@@ -623,6 +631,7 @@ def delete_client_from_db(nip):
         return False, f"Błąd podczas usuwania klienta: {e}"
 
 
+@online_write("tuple")
 def set_client_extended_fields(nip, termin_realizacji=None, termin_platnosci=None,
                                warunki_dostawy=None, waznosc_oferty=None,
                                gwarancja=None, cena=None):
@@ -679,6 +688,7 @@ def get_supplier_by_nip(nip):
         return None
 
 
+@online_write("tuple")
 def update_supplier_in_db(nip, company_name, address_p1, address_p2):
     """Update supplier data (NIP cannot be changed)"""
     try:
@@ -707,6 +717,7 @@ def update_supplier_in_db(nip, company_name, address_p1, address_p2):
         return False, f"Błąd podczas aktualizacji dostawcy: {e}"
 
 
+@online_write("tuple")
 def delete_supplier_from_db(nip):
     """Delete supplier from database"""
     try:
@@ -741,6 +752,7 @@ def delete_supplier_from_db(nip):
         return False, f"Błąd podczas usuwania dostawcy: {e}"
 
 
+@online_write("tuple")
 def set_default_supplier(nip):
     """Set supplier as default (only one can be default at a time)"""
     try:
@@ -784,6 +796,7 @@ def get_default_supplier():
         return None
 
 
+@online_write("tuple")
 def delete_offer_from_db(offer_file_path):
     """Delete offer from database based on file path (accepts full or relative)."""
     try:
@@ -876,6 +889,7 @@ def get_next_wz_number(year: int):
         return 1
 
 
+@online_write("tuple")
 def save_wz_to_db(wz_order_number, wz_file_path, wz_context=None):
     """Save WZ (assumes WzYearNumber column exists after migration)."""
     try:
@@ -1008,6 +1022,7 @@ def get_all_wz():
         return []
 
 
+@online_write("tuple")
 def delete_wz(wz_id):
     """Delete WZ from database"""
     try:
@@ -1032,6 +1047,7 @@ def delete_wz(wz_id):
         return False, f"Błąd podczas usuwania WZ z bazy: {e}"
 
 
+@online_write("tuple")
 def delete_wz_by_file_path(wz_file_path: str):
     """Delete a single WZ row using its unique file path (safer with year-based numbering)."""
     try:

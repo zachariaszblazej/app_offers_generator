@@ -14,6 +14,7 @@ from src.utils.config import APP_VERSION
 from src.data.database_service import is_database_available
 from src.data.database_service import is_database_available
 from src.utils.config import get_offers_folder, get_wz_folder
+from src.utils.connectivity import require_online
 
 
 class MainMenuFrame(Frame):
@@ -204,6 +205,8 @@ class MainMenuFrame(Frame):
     
     def open_new_offer(self):
         """Navigate to offer creation screen"""
+        if not require_online(self):
+            return
         if not self._require_database_ready():
             return
         if not self._require_offers_folder_ready():
@@ -212,6 +215,8 @@ class MainMenuFrame(Frame):
     
     def view_offers(self):
         """Navigate to browse offers screen"""
+        if not require_online(self):
+            return
         if not self._require_database_ready():
             return
         if not self._require_offers_folder_ready():
@@ -220,6 +225,8 @@ class MainMenuFrame(Frame):
     
     def open_new_wz(self):
         """Navigate to WZ creation screen"""
+        if not require_online(self):
+            return
         if not self._require_database_ready():
             return
         if not self._require_wz_folder_ready():
@@ -228,6 +235,8 @@ class MainMenuFrame(Frame):
     
     def view_wz(self):
         """Navigate to browse WZ screen"""
+        if not require_online(self):
+            return
         if not self._require_database_ready():
             return
         if not self._require_wz_folder_ready():
@@ -236,12 +245,16 @@ class MainMenuFrame(Frame):
     
     def browse_clients(self):
         """Navigate to browse clients screen"""
+        if not require_online(self):
+            return
         if not self._require_database_ready():
             return
         self.nav_manager.show_frame('browse_clients')
     
     def browse_suppliers(self):
         """Show browse suppliers interface"""
+        if not require_online(self):
+            return
         if not self._require_database_ready():
             return
         self.nav_manager.show_frame('browse_suppliers')
@@ -252,6 +265,8 @@ class MainMenuFrame(Frame):
 
     def open_restore_documents(self):
         """Open restore documents window (lazy create)."""
+        if not require_online(self):
+            return
         try:
             from src.ui.windows.restore_documents_window import RestoreDocumentsWindow
             if not hasattr(self, '_restore_win'):
